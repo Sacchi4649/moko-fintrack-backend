@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id             String  @id @default(ulid()) @map("user_id") @db.VarChar(26)
+  username       String  @unique @map("user_username") @db.VarChar(255)
+  password       String  @map("user_password") @db.VarChar(255)
+  name           String? @map("user_name") @db.VarChar(255)
+  phone          String? @unique @map("user_phone") @db.VarChar(255)
+  email          String? @unique @map("user_email") @db.VarChar(255)
+  avatar         String? @map("user_avatar") @db.VarChar(255)
+  avatarReffId   String? @map("avatar_reff_id") @db.VarChar(26)
+  avatarReffType String? @map("avatar_reff_type") @db.VarChar(32)
+
+  requestHashId String?   @unique @default(ulid()) @map("user_request_hash_id") @db.VarChar(26)
+  createdAt     DateTime? @default(now()) @map("user_created_at")
+  createdBy     String?   @map("user_created_by")
+  updatedAt     DateTime? @updatedAt @map("user_updated_at")
+  updatedBy     String?   @map("user_updated_by")
+  deletedAt     DateTime? @map("user_deleted_at")
+  deletedBy     String?   @map("user_deleted_by")
+
+  @@map("users")
+}

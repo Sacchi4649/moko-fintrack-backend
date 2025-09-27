@@ -1,13 +1,15 @@
-import userRepository from "../user.repository";
+import { UserRepositoryFactory } from "../repositories/UserRepositoryFactory";
 import { Prisma } from "@prisma/client";
 import {
   passwordEncryption,
   passwordValidation,
 } from "../../../utils/passwordHandler";
 
+const userRepository = UserRepositoryFactory.getCurrentRepository();
+
 export const updateUserUseCase = async (
   id: string,
-  data: Prisma.UserUpdateInput,
+  data: Prisma.UserUpdateInput
 ) => {
   const user = await userRepository.findById(id);
 
@@ -20,7 +22,7 @@ export const updateUserUseCase = async (
 
   if (data.username) {
     const existingUsername = await userRepository.findByUsername(
-      data.username as string,
+      data.username as string
     );
     if (existingUsername && existingUsername.id !== id) {
       throw {
@@ -43,7 +45,7 @@ export const updateUserUseCase = async (
     if (
       await passwordValidation(
         data.password as string,
-        userWithPassword.password,
+        userWithPassword.password
       )
     ) {
       throw {

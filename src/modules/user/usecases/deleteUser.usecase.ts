@@ -1,4 +1,6 @@
-import userRepository from "../user.repository";
+import { UserRepositoryFactory } from "../repositories/UserRepositoryFactory";
+
+const userRepository = UserRepositoryFactory.getCurrentRepository();
 
 export const deleteUserUseCase = async (id: string, userId: string) => {
   if (id === userId) {

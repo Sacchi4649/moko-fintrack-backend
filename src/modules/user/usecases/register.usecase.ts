@@ -1,6 +1,8 @@
 import { passwordEncryption } from "../../../utils/passwordHandler";
-import userRepository from "../user.repository";
+import { UserRepositoryFactory } from "../repositories/UserRepositoryFactory";
 import { Prisma } from "@prisma/client";
+
+const userRepository = UserRepositoryFactory.getCurrentRepository();
 
 export const registerUseCase = async (data: Prisma.UserCreateInput) => {
   const user = await userRepository.findByUsername(data.username);

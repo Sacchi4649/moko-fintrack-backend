@@ -1,4 +1,6 @@
-import userRepository from "../user.repository";
+import { UserRepositoryFactory } from "../repositories/UserRepositoryFactory";
+
+const userRepository = UserRepositoryFactory.getCurrentRepository();
 
 export const getUserByIdUseCase = async (id: string) => {
   if (!(await userRepository.findById(id))) {

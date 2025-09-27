@@ -2,12 +2,14 @@ import {
   passwordEncryption,
   passwordValidation,
 } from "../../../utils/passwordHandler";
-import userRepository from "../user.repository";
+import { UserRepositoryFactory } from "../repositories/UserRepositoryFactory";
 import { ChangePasswordPayload } from "../user.types";
+
+const userRepository = UserRepositoryFactory.getCurrentRepository();
 
 export const updatePasswordUseCase = async (
   id: string,
-  data: ChangePasswordPayload,
+  data: ChangePasswordPayload
 ) => {
   const user = await userRepository.findPassword(id);
 
@@ -20,7 +22,7 @@ export const updatePasswordUseCase = async (
 
   const isOldPasswordValid = await passwordValidation(
     data.oldPassword,
-    user.password,
+    user.password
   );
   if (!isOldPasswordValid) {
     throw {
@@ -31,7 +33,7 @@ export const updatePasswordUseCase = async (
 
   const isNewPasswordSameAsOld = await passwordValidation(
     data.newPassword,
-    user.password,
+    user.password
   );
   if (isNewPasswordSameAsOld) {
     throw {

@@ -9,6 +9,7 @@ import { createUserUseCase } from "./usecases/createUser.usecase";
 import { updateUserUseCase } from "./usecases/updateUser.usecase";
 import { updatePasswordUseCase } from "./usecases/updatePassword.usecase";
 import { deleteUserUseCase } from "./usecases/deleteUser.usecase";
+import { User } from "./User.entity";
 import { AuthenticatedRequest } from "../../middlewares/authentication";
 import {
   getFiltersFromQuery,
@@ -19,10 +20,35 @@ import {
   validateHashIdempotent,
 } from "../../utils/validateHashIdempotent";
 
+// Helper functions for user profile mapping
+const getPublicProfile = (user: User) => ({
+  id: user.id,
+  username: user.username,
+  name: user.name,
+  phone: user.phone,
+  email: user.email,
+  avatar: user.avatar,
+  createdAt: user.createdAt,
+  createdBy: user.createdBy,
+  updatedAt: user.updatedAt,
+  updatedBy: user.updatedBy,
+});
+
+const getSafeProfile = (user: User) => ({
+  id: user.id,
+  username: user.username,
+  name: user.name,
+  phone: user.phone,
+  email: user.email,
+  avatar: user.avatar,
+  createdAt: user.createdAt,
+  updatedAt: user.updatedAt,
+});
+
 export const register = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ) => {
   try {
     validateHashIdempotent(req);
@@ -37,7 +63,7 @@ export const register = async (
     return res.status(201).json({
       success: true,
       message: "Registrasi berhasil!",
-      data: user,
+      data: getPublicProfile(user),
     });
   } catch (error) {
     next(error);
@@ -47,7 +73,7 @@ export const register = async (
 export const login = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ) => {
   try {
     const { username, password } = req.body;
@@ -67,7 +93,7 @@ export const login = async (
 export const getUsers = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ) => {
   try {
     const { page, limit, sortField, sortOrder } =
@@ -88,7 +114,7 @@ export const getUsers = async (
     return res.status(200).json({
       success: true,
       message: "Seluruh data pengguna berhasil diambil!",
-      data: result.data,
+      data: result.data.map((user) => getSafeProfile(user)),
       meta: { pagination },
     });
   } catch (error) {
@@ -99,7 +125,7 @@ export const getUsers = async (
 export const getUserById = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ) => {
   try {
     const user = await getUserByIdUseCase(String(req.params.id));
@@ -107,7 +133,7 @@ export const getUserById = async (
     return res.status(200).json({
       success: true,
       message: "Data pengguna ditemukan!",
-      data: user,
+      data: getSafeProfile(user),
     });
   } catch (error) {
     next(error);
@@ -117,7 +143,7 @@ export const getUserById = async (
 export const createUser = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ) => {
   try {
     validateHashIdempotent(req);
@@ -133,7 +159,7 @@ export const createUser = async (
     return res.status(201).json({
       success: true,
       message: "Data pengguna baru berhasil dibuat!",
-      data: user,
+      data: getPublicProfile(user),
     });
   } catch (error) {
     next(error);
@@ -143,7 +169,7 @@ export const createUser = async (
 export const updateUser = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ) => {
   try {
     const user = await updateUserUseCase(String(req.params.id), {
@@ -154,7 +180,7 @@ export const updateUser = async (
     return res.status(200).json({
       success: true,
       message: "Data pengguna berhasil diperbarui!",
-      data: user,
+      data: getPublicProfile(user),
     });
   } catch (error) {
     next(error);
@@ -164,7 +190,7 @@ export const updateUser = async (
 export const updatePassword = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ) => {
   try {
     const user = await updatePasswordUseCase(String(req.params.id), {
@@ -175,7 +201,7 @@ export const updatePassword = async (
     return res.status(200).json({
       success: true,
       message: "Password berhasil diperbarui!",
-      data: user,
+      data: getPublicProfile(user),
     });
   } catch (error) {
     next(error);
@@ -184,18 +210,18 @@ export const updatePassword = async (
 export const deleteUser = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ) => {
   try {
-    const deletedUser = await deleteUserUseCase(
+    await deleteUserUseCase(
       String(req.params.id),
-      (req as AuthenticatedRequest).user?.id as string,
+      (req as AuthenticatedRequest).user?.id as string
     );
 
     res.status(200).json({
       success: true,
       message: "Data pengguna berhasil dihapus!",
-      data: deletedUser,
+      data: null,
     });
   } catch (error) {
     next(error);

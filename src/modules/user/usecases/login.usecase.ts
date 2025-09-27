@@ -1,7 +1,9 @@
-import userRepository from "../user.repository";
+import { UserRepositoryFactory } from "../repositories/UserRepositoryFactory";
 import { passwordValidation } from "../../../utils/passwordHandler";
 import { generateToken } from "../../../utils/jwtHandler";
 import { LoginPayload } from "../user.types";
+
+const userRepository = UserRepositoryFactory.getCurrentRepository();
 
 export const loginUseCase = async (input: LoginPayload) => {
   const { username, password } = input;

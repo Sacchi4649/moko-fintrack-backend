@@ -1,5 +1,7 @@
 import { IPagination } from "../../../types/pagination.types";
-import userRepository from "../user.repository";
+import { UserRepositoryFactory } from "../repositories/UserRepositoryFactory";
+
+const userRepository = UserRepositoryFactory.getCurrentRepository();
 
 export const getAllUsersUseCase = async ({
   page,
