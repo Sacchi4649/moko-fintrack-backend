@@ -18,10 +18,8 @@ export class DatabaseFactory {
         client = new PrismaClient();
         break;
       case "typeorm":
-        // TODO: Implement TypeORM client
         throw new Error("TypeORM client not implemented yet");
       case "sequelize":
-        // TODO: Implement Sequelize client
         throw new Error("Sequelize client not implemented yet");
       default:
         throw new Error(`Unsupported database type: ${type}`);

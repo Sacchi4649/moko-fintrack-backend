@@ -1,4 +1,5 @@
 import { User } from "../User.entity";
+import { IExtendedRepository } from "../../../libs/database/repositories/IBaseRepository";
 import {
   IPagination,
   PaginatedResponse,
@@ -36,21 +37,15 @@ export interface UserFilters {
   email?: string;
 }
 
-export interface IUserRepository {
-  // Create operations
-  create(data: CreateUserData): Promise<User>;
-  createOrUpdate(data: CreateUserData): Promise<User>;
-
-  // Read operations
-  findById(id: string): Promise<User | null>;
+// UserRepository extends IExtendedRepository untuk operasi CRUD standar + operasi tambahan
+export interface IUserRepository
+  extends IExtendedRepository<
+    User,
+    CreateUserData,
+    UpdateUserData,
+    UserFilters
+  > {
+  // User-specific methods
   findByUsername(username: string): Promise<User | null>;
   findPassword(id: string): Promise<{ password: string } | null>;
-  findAll(params: IPagination): Promise<PaginatedResponse<User>>;
-  count(filters: UserFilters): Promise<number>;
-
-  // Update operations
-  update(id: string, data: UpdateUserData): Promise<User>;
-
-  // Delete operations
-  softDelete(id: string, deletedBy: string): Promise<void>;
 }

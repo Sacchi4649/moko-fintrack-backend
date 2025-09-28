@@ -1,4 +1,4 @@
-// Example TypeORM implementation (not functional, just for demonstration)
+// Example TypeORM implementation using base repository template
 // To make this work, you would need to:
 // 1. Install TypeORM: npm install typeorm @nestjs/typeorm
 // 2. Create TypeORM entities
@@ -12,49 +12,125 @@ import {
   UserFilters,
 } from "./IUserRepository";
 import { User } from "../User.entity";
-import {
-  IPagination,
-  PaginatedResponse,
-} from "../../../types/pagination.types";
+import { IBaseRepository } from "../../../libs/database/repositories/IBaseRepository";
 
-export class TypeORMUserRepository implements IUserRepository {
+// Example TypeORM base repository (would need to be implemented)
+abstract class BaseTypeORMRepository<
+  T,
+  CreateData,
+  UpdateData,
+  Filters = Record<string, any>
+> implements IBaseRepository<T, CreateData, UpdateData, Filters>
+{
+  // Abstract methods that would be implemented
+  protected abstract mapToEntity(entity: any): T;
+  protected abstract buildWhereClause(filters?: Filters): any;
+  protected abstract buildOrderByClause(
+    sortField: string,
+    sortOrder: string
+  ): any;
+
+  // All CRUD operations would be implemented here
+  async create(data: CreateData): Promise<T> {
+    throw new Error("TypeORM implementation not completed");
+  }
+
+  async createOrUpdate(
+    data: CreateData & { requestHashId?: string }
+  ): Promise<T> {
+    throw new Error("TypeORM implementation not completed");
+  }
+
+  async findById(id: string): Promise<T | null> {
+    throw new Error("TypeORM implementation not completed");
+  }
+
+  async findAll(params: any): Promise<any> {
+    throw new Error("TypeORM implementation not completed");
+  }
+
+  async count(filters?: Filters): Promise<number> {
+    throw new Error("TypeORM implementation not completed");
+  }
+
+  async update(id: string, data: UpdateData): Promise<T> {
+    throw new Error("TypeORM implementation not completed");
+  }
+
+  async softDelete(id: string, deletedBy: string): Promise<void> {
+    throw new Error("TypeORM implementation not completed");
+  }
+
+  async destroy(id: string): Promise<void> {
+    throw new Error("TypeORM implementation not completed");
+  }
+}
+
+export class TypeORMUserRepository
+  extends BaseTypeORMRepository<
+    User,
+    CreateUserData,
+    UpdateUserData,
+    UserFilters
+  >
+  implements IUserRepository
+{
   // This would be injected via dependency injection
-  // constructor(private dataSource: DataSource) {}
+  // constructor(private dataSource: DataSource) {
+  //   super();
+  // }
 
-  async create(data: CreateUserData): Promise<User> {
-    // TypeORM implementation would go here
-    throw new Error("TypeORM implementation not completed");
+  // Implement abstract methods
+  protected mapToEntity(entity: any): User {
+    return {
+      id: entity.id,
+      username: entity.username,
+      password: entity.password,
+      name: entity.name,
+      phone: entity.phone,
+      email: entity.email,
+      avatar: entity.avatar,
+      avatarReffId: entity.avatarReffId,
+      avatarReffType: entity.avatarReffType,
+      createdAt: entity.createdAt,
+      createdBy: entity.createdBy,
+      updatedAt: entity.updatedAt,
+      updatedBy: entity.updatedBy,
+      deletedAt: entity.deletedAt,
+      deletedBy: entity.deletedBy,
+      requestHashId: entity.requestHashId,
+    };
   }
 
-  async createOrUpdate(data: CreateUserData): Promise<User> {
-    throw new Error("TypeORM implementation not completed");
+  protected buildWhereClause(filters?: UserFilters): any {
+    const where: any = {};
+
+    if (filters?.username) {
+      where.username = { $like: `%${filters.username}%` };
+    }
+    if (filters?.name) {
+      where.name = { $like: `%${filters.name}%` };
+    }
+    if (filters?.phone) {
+      where.phone = { $like: `%${filters.phone}%` };
+    }
+    if (filters?.email) {
+      where.email = { $like: `%${filters.email}%` };
+    }
+
+    return where;
   }
 
-  async findById(id: string): Promise<User | null> {
-    throw new Error("TypeORM implementation not completed");
+  protected buildOrderByClause(sortField: string, sortOrder: string): any {
+    return { [sortField]: sortOrder.toUpperCase() };
   }
 
+  // User-specific methods
   async findByUsername(username: string): Promise<User | null> {
     throw new Error("TypeORM implementation not completed");
   }
 
   async findPassword(id: string): Promise<{ password: string } | null> {
-    throw new Error("TypeORM implementation not completed");
-  }
-
-  async findAll(params: IPagination): Promise<PaginatedResponse<User>> {
-    throw new Error("TypeORM implementation not completed");
-  }
-
-  async count(filters: UserFilters): Promise<number> {
-    throw new Error("TypeORM implementation not completed");
-  }
-
-  async update(id: string, data: UpdateUserData): Promise<User> {
-    throw new Error("TypeORM implementation not completed");
-  }
-
-  async softDelete(id: string, deletedBy: string): Promise<void> {
     throw new Error("TypeORM implementation not completed");
   }
 }
@@ -64,53 +140,57 @@ Example TypeORM implementation structure:
 
 import { DataSource, Repository } from "typeorm";
 import { UserEntity } from "./entities/UserEntity";
+import { BaseTypeORMRepository } from "../../../libs/database/repositories/BaseTypeORMRepository";
 
-export class TypeORMUserRepository implements IUserRepository {
+export class TypeORMUserRepository 
+  extends BaseTypeORMRepository<User, CreateUserData, UpdateUserData, UserFilters>
+  implements IUserRepository {
+  
   private userRepository: Repository<UserEntity>;
 
   constructor(private dataSource: DataSource) {
+    super();
     this.userRepository = dataSource.getRepository(UserEntity);
   }
 
-  async create(data: CreateUserData): Promise<User> {
-    const userEntity = this.userRepository.create({
-      username: data.username,
-      password: data.password,
-      name: data.name,
-      phone: data.phone,
-      email: data.email,
-      avatar: data.avatar,
-      avatarReffId: data.avatarReffId,
-      avatarReffType: data.avatarReffType,
-      createdBy: data.createdBy,
-      requestHashId: data.requestHashId,
+  protected mapToEntity(entity: UserEntity): User {
+    return {
+      id: entity.id,
+      username: entity.username,
+      password: entity.password,
+      // ... other fields
+    };
+  }
+
+  protected buildWhereClause(filters?: UserFilters): any {
+    const where: any = {};
+    
+    if (filters?.username) {
+      where.username = { $like: `%${filters.username}%` };
+    }
+    // ... other filters
+    
+    return where;
+  }
+
+  protected buildOrderByClause(sortField: string, sortOrder: string): any {
+    return { [sortField]: sortOrder.toUpperCase() };
+  }
+
+  // User-specific methods
+  async findByUsername(username: string): Promise<User | null> {
+    const entity = await this.userRepository.findOne({
+      where: { username, deletedAt: null },
     });
-
-    const savedUser = await this.userRepository.save(userEntity);
-    return this.mapEntityToDomain(savedUser);
+    return entity ? this.mapToEntity(entity) : null;
   }
 
-  private mapEntityToDomain(entity: UserEntity): User {
-    return new User(
-      entity.id,
-      entity.username,
-      entity.password,
-      entity.name,
-      entity.phone,
-      entity.email,
-      entity.avatar,
-      entity.avatarReffId,
-      entity.avatarReffType,
-      entity.createdAt,
-      entity.createdBy,
-      entity.updatedAt,
-      entity.updatedBy,
-      entity.deletedAt,
-      entity.deletedBy,
-      entity.requestHashId
-    );
+  async findPassword(id: string): Promise<{ password: string } | null> {
+    const entity = await this.userRepository.findOne({
+      where: { id, deletedAt: null },
+      select: ["password"],
+    });
+    return entity ? { password: entity.password } : null;
   }
-
-  // ... implement other methods
 }
 */
