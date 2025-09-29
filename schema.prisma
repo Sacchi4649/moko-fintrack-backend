@@ -16,8 +16,6 @@ model User {
   phone          String? @unique @map("user_phone") @db.VarChar(255)
   email          String? @unique @map("user_email") @db.VarChar(255)
   avatar         String? @map("user_avatar") @db.VarChar(255)
-  avatarReffId   String? @map("avatar_reff_id") @db.VarChar(26)
-  avatarReffType String? @map("avatar_reff_type") @db.VarChar(32)
 
   requestHashId String?   @unique @default(ulid()) @map("user_request_hash_id") @db.VarChar(26)
   createdAt     DateTime? @default(now()) @map("user_created_at")

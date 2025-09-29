@@ -1,9 +1,5 @@
 import { User } from "../User.entity";
 import { IExtendedRepository } from "../../../libs/database/repositories/IBaseRepository";
-import {
-  IPagination,
-  PaginatedResponse,
-} from "../../../types/pagination.types";
 
 export interface CreateUserData {
   username: string;

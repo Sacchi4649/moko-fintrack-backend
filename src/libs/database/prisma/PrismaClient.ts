@@ -22,7 +22,7 @@ export class PrismaClient
     });
 
     if (!isProduction && logPrismaQueryEnabled) {
-      this.client.$on("query", (e: any) => {
+      this.client.$on("query", (e: Prisma.QueryEvent) => {
         console.log(`\n[PRISMA QUERY LOG]`);
         console.log("Query\t\t:", e.query);
         console.log("Params\t\t:", e.params);
